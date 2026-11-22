@@ -1,5 +1,8 @@
 package com.bugtrack.domain.model;
 
+import com.bugtrack.domain.exception.IllegalTransitionException;
+import com.bugtrack.domain.exception.PermissionDeniedException;
+import com.bugtrack.domain.state.BugStates;
 import jakarta.persistence.Column;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -221,6 +224,98 @@ public class Bug {
         return entry;
     }
 
+    /**
+     * Moves the bug to a new status on behalf of a user. This is the only way for a user to
+     * change a status; it checks the lifecycle, the user's permission and the extra rules
+     * (only the assigned developer works on a bug, a reopen needs a reason, and a fix needs a
+     * recorded resolution before it goes to QA). Use {@link #assignTo(User, User)} to assign.
+     *
+     * @param target the requested status, not {@code ASSIGNED}
+     * @param actor  the user making the change
+     * @param reason optional reason, required when reopening
+     * @return the audit-trail entry that was recorded
+     * @throws IllegalTransitionException if the lifecycle does not allow the move
+     * @throws PermissionDeniedException  if the user's role may not make the move
+     * @throws IllegalArgumentException   if the actor is missing, the target is ASSIGNED, or a
+     *                                    reopen has no reason
+     */
+    public StatusHistory changeStatus(BugStatus target, User actor, String reason) {
+        if (target == BugStatus.ASSIGNED) {
+            throw new IllegalArgumentException("Use assignTo(developer, actor) to assign a bug");
+        }
+        return transition(target, actor, reason);
+    }
+
+    /**
+     * Assigns the bug to a developer and moves it to ASSIGNED. A bug that is already assigned
+     * can be reassigned.
+     *
+     * @param developer the developer who will work on the bug
+     * @param actor     the manager making the assignment
+     * @throws IllegalArgumentException   if the assignee is not a developer
+     * @throws IllegalTransitionException if the bug is in a status that cannot be assigned
+     * @throws PermissionDeniedException  if the actor may not assign bugs
+     */
+    public void assignTo(User developer, User actor) {
+        if (developer == null || developer.getRole() != Role.DEVELOPER) {
+            throw new IllegalArgumentException("A bug can only be assigned to a developer");
+        }
+        transition(BugStatus.ASSIGNED, actor, "Assigned to " + developer.getFullName());
+        this.assignee = developer;
+    }
+
+    /**
+     * Moves the bug because of something that happened on GitHub. GitHub may only mark a bug
+     * as Resolved (issue closed) or Reopened (issue reopened); it can never verify or close
+     * a bug, so QA verification cannot be bypassed.
+     *
+     * @param target the requested status
+     * @param reason what happened on GitHub
+     * @return the audit-trail entry that was recorded, with no user attached
+     * @throws IllegalTransitionException if GitHub may not make this move
+     */
+    public StatusHistory changeStatusFromGitHub(BugStatus target, String reason) {
+        if (!BugStates.of(status).canMoveFromGitHubTo(target)) {
+            throw new IllegalTransitionException(status, target);
+        }
+        return applyTransition(target, null, reason);
+    }
+
+    private StatusHistory transition(BugStatus target, User actor, String reason) {
+        if (actor == null) {
+            throw new IllegalArgumentException("actor is required");
+        }
+        if (!BugStates.of(status).canMoveTo(target)) {
+            throw new IllegalTransitionException(status, target);
+        }
+        Action required = BugStates.of(target).getEntryAction();
+        if (required != null && !actor.canPerform(required)) {
+            throw new PermissionDeniedException(actor, required);
+        }
+        boolean developerStep = target == BugStatus.IN_PROGRESS || target == BugStatus.RESOLVED;
+        if (developerStep && !actor.equals(assignee)) {
+            throw new PermissionDeniedException("Only the assigned developer can move a bug to " + target);
+        }
+        if (target == BugStatus.REOPENED && (reason == null || reason.isBlank())) {
+            throw new IllegalArgumentException("A reason is required to reopen a bug");
+        }
+        if (target == BugStatus.RESOLVED && resolutions.isEmpty()) {
+            throw new IllegalTransitionException(
+                    "Record the root cause and fix before submitting the bug for QA");
+        }
+        return applyTransition(target, actor, reason);
+    }
+
+    private StatusHistory applyTransition(BugStatus target, User actor, String reason) {
+        BugStatus previous = status;
+        status = target;
+        if (target == BugStatus.CLOSED) {
+            closedAt = LocalDateTime.now();
+        } else if (previous == BugStatus.CLOSED) {
+            closedAt = null;
+        }
+        return recordStatusChange(actor, previous, target, reason);
+    }
     /**
      * Links the bug to a GitHub issue.
      *
