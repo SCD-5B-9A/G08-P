@@ -1,0 +1,9 @@
+# Copy this file to bugtrack.local.properties and fill in your own values.
+# bugtrack.local.properties is git-ignored, so passwords never reach GitHub.
+
+db.url=jdbc:mysql://localhost:3306/bugtrack?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=bugtrack_user
+db.password=CHANGE_ME
+
+# Secret used to encrypt GitHub tokens in the database. Use a long random string.
+security.secret=CHANGE_ME_TO_A_LONG_RANDOM_STRING
