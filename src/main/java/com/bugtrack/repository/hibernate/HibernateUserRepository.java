@@ -55,4 +55,18 @@ public class HibernateUserRepository extends HibernateRepositorySupport implemen
                 .filter(user -> user.getRole() == role)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public void changeRole(int userId, Role newRole) {
+        User existing = session().get(User.class, userId);
+        if (existing == null) {
+            throw new IllegalArgumentException("No user with id " + userId);
+        }
+        session().flush();
+        session().evict(existing);
+        session().createNativeQuery("UPDATE users SET role = :role WHERE user_id = :id")
+                .setParameter("role", newRole.name())
+                .setParameter("id", userId)
+                .executeUpdate();
+    }
 }

@@ -52,4 +52,15 @@ public interface UserRepository {
      * @return the matching users, ordered by full name
      */
     List<User> findByRole(Role role);
+
+    /**
+     * Changes the role of an existing user. The role decides the user's class, so this updates
+     * the role column directly and forgets the cached object; load the user again afterwards.
+     *
+     * @param userId  the user id
+     * @param newRole the new role
+     * @throws IllegalArgumentException if no such user exists
+     */
+    void changeRole(int userId, Role newRole);
+
 }
