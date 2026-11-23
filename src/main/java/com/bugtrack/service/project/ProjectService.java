@@ -73,12 +73,14 @@ public class ProjectService {
         return transactions.execute(() -> {
             Project project = find(projectId);
             requireNotArchived(project);
-            String oldName = project.getName();
+            String newName = name == null ? "" : name.trim();
+            boolean takenByAnother = projects.findByName(newName)
+                    .filter(found -> found != project).isPresent();
+            if (takenByAnother) {
+                throw new DuplicateException("Project name already taken: " + newName);
+            }
             project.setName(name);
             project.setDescription(description);
-            if (!project.getName().equals(oldName) && projects.findByName(project.getName()).isPresent()) {
-                throw new DuplicateException("Project name already taken: " + project.getName());
-            }
             return project;
         });
     }
