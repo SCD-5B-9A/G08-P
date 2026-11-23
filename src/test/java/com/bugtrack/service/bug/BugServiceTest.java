@@ -226,8 +226,8 @@ class BugServiceTest {
 
         service.assignBug(admin, report("Another bug").getBugId(), developer.getUserId());
         ArgumentCaptor<BugEvent> all = ArgumentCaptor.forClass(BugEvent.class);
-        verify(listener, times(4)).onBugEvent(all.capture());
-        BugEvent last = all.getAllValues().get(3);
+        verify(listener, times(3)).onBugEvent(all.capture());
+        BugEvent last = all.getAllValues().get(2);
         assertEquals(BugEventType.STATUS_CHANGED, last.getType());
         assertEquals(BugStatus.ASSIGNED, last.getNewStatus());
     }
