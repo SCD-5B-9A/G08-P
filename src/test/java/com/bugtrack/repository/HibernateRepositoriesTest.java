@@ -3,6 +3,7 @@ package com.bugtrack.repository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.bugtrack.domain.model.Administrator;
 import com.bugtrack.domain.model.Bug;
@@ -247,5 +248,15 @@ class HibernateRepositoriesTest {
             notifications.findForUser(developerId).get(0).markRead();
         });
         tx.run(() -> assertEquals(1L, notifications.countUnread(developerId)));
+    }
+
+    @Test
+    void aUsersRoleCanBeChanged() {
+        tx.run(() -> users.changeRole(developer.getUserId(), Role.QA));
+        tx.run(() -> {
+            User changed = users.findById(developer.getUserId()).orElseThrow();
+            assertEquals(Role.QA, changed.getRole());
+            assertInstanceOf(QATester.class, changed);
+        });
     }
 }
