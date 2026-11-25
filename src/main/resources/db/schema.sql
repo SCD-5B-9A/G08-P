@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS bugs (
     source              ENUM('LOCAL','GITHUB') NOT NULL DEFAULT 'LOCAL',
     github_issue_number INT          NULL,
     github_issue_url    VARCHAR(300) NULL,
+    github_issue_open   BOOLEAN      NULL,
     created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     closed_at           DATETIME     NULL,
