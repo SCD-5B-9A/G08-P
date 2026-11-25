@@ -107,6 +107,24 @@ public class Comment {
     public Long getGithubCommentId() {
         return githubCommentId;
     }
+    /**
+     * Remembers which GitHub comment this comment was copied to. The sync calls this after it
+     * pushes a local comment, so that polling recognises the comment and never imports it again.
+     *
+     * @param id the id GitHub gave the comment, which must be positive
+     * @throws IllegalArgumentException if the id is not positive
+     * @throws IllegalStateException    if the comment is already linked to a different GitHub comment
+     */
+    public void linkToGitHubComment(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("A GitHub comment id must be positive");
+        }
+        if (githubCommentId != null && githubCommentId.longValue() != id) {
+            throw new IllegalStateException(
+                    "Comment is already linked to GitHub comment " + githubCommentId);
+        }
+        githubCommentId = id;
+    }
 
     /** {@return when the comment was created} */
     public LocalDateTime getCreatedAt() {
