@@ -90,6 +90,9 @@ public class Bug {
     @Column(name = "github_issue_url", length = 300)
     private String githubIssueUrl;
 
+    @Column(name = "github_issue_open")
+    private Boolean githubIssueOpen;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -328,6 +331,16 @@ public class Bug {
     }
 
     /**
+     * Remembers whether the linked GitHub issue was open or closed the last time BugTrack saw
+     * it. The sync compares this with the issue it fetches, so it can tell a real change on
+     * GitHub from an issue that is simply still in the state BugTrack left it in.
+     *
+     * @param open {@code true} if the issue was open, {@code false} if it was closed
+     */
+    public void recordGitHubIssueState(boolean open) {
+        this.githubIssueOpen = open;
+    }
+    /**
      * Assigns the bug directly. Package-private on purpose: the lifecycle code moves the bug
      * to ASSIGNED, so other layers must not assign without a status change.
      *
@@ -485,6 +498,14 @@ public class Bug {
     /** {@return the GitHub issue address, or {@code null}} */
     public String getGithubIssueUrl() {
         return githubIssueUrl;
+    }
+
+    /**
+     * {@return {@code true} if the linked GitHub issue was last seen open, {@code false} if it
+     * was last seen closed, or {@code null} if that is not known yet}
+     */
+    public Boolean getGithubIssueOpen() {
+        return githubIssueOpen;
     }
 
     /** {@return when the bug was created} */

@@ -66,6 +66,40 @@ class BugEntityTest {
     void blankCommentIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> newBug().addComment(developer, "  "));
     }
+    @Test
+    void localCommentCanBeLinkedToItsGitHubComment() {
+        Comment comment = newBug().addComment(developer, "Fixed in the next build");
+        assertNull(comment.getGithubCommentId());
+
+        comment.linkToGitHubComment(99L);
+
+        assertEquals(99L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void linkingToTheSameGitHubCommentTwiceIsHarmless() {
+        Comment comment = newBug().addGitHubComment("octocat", "Seen on GitHub", 42L);
+
+        comment.linkToGitHubComment(42L);
+
+        assertEquals(42L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void linkingToADifferentGitHubCommentIsRejected() {
+        Comment comment = newBug().addGitHubComment("octocat", "Seen on GitHub", 42L);
+
+        assertThrows(IllegalStateException.class, () -> comment.linkToGitHubComment(43L));
+        assertEquals(42L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void gitHubCommentIdMustBePositive() {
+        Comment comment = newBug().addComment(developer, "Hello");
+
+        assertThrows(IllegalArgumentException.class, () -> comment.linkToGitHubComment(0L));
+        assertNull(comment.getGithubCommentId());
+    }
 
     @Test
     void historyAndResolutionsAreRecorded() {
@@ -89,6 +123,28 @@ class BugEntityTest {
     void linkToGitHubIssueStoresNumberAndUrl() {
         Bug bug = newBug();
         bug.linkToGitHubIssue(7, "https://github.com/o/r/issues/7");
+        assertEquals(7, bug.getGithubIssueNumber());
+        assertEquals("https://github.com/o/r/issues/7", bug.getGithubIssueUrl());
+    }
+    @Test
+    void gitHubIssueStateIsUnknownUntilRecorded() {
+        Bug bug = newBug();
+        assertNull(bug.getGithubIssueOpen());
+
+        bug.recordGitHubIssueState(true);
+        assertTrue(bug.getGithubIssueOpen());
+
+        bug.recordGitHubIssueState(false);
+        assertFalse(bug.getGithubIssueOpen());
+    }
+
+    @Test
+    void recordingTheIssueStateDoesNotTouchTheLink() {
+        Bug bug = newBug();
+        bug.linkToGitHubIssue(7, "https://github.com/o/r/issues/7");
+
+        bug.recordGitHubIssueState(false);
+
         assertEquals(7, bug.getGithubIssueNumber());
         assertEquals("https://github.com/o/r/issues/7", bug.getGithubIssueUrl());
     }
