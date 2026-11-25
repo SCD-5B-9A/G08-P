@@ -66,6 +66,40 @@ class BugEntityTest {
     void blankCommentIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> newBug().addComment(developer, "  "));
     }
+    @Test
+    void localCommentCanBeLinkedToItsGitHubComment() {
+        Comment comment = newBug().addComment(developer, "Fixed in the next build");
+        assertNull(comment.getGithubCommentId());
+
+        comment.linkToGitHubComment(99L);
+
+        assertEquals(99L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void linkingToTheSameGitHubCommentTwiceIsHarmless() {
+        Comment comment = newBug().addGitHubComment("octocat", "Seen on GitHub", 42L);
+
+        comment.linkToGitHubComment(42L);
+
+        assertEquals(42L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void linkingToADifferentGitHubCommentIsRejected() {
+        Comment comment = newBug().addGitHubComment("octocat", "Seen on GitHub", 42L);
+
+        assertThrows(IllegalStateException.class, () -> comment.linkToGitHubComment(43L));
+        assertEquals(42L, comment.getGithubCommentId());
+    }
+
+    @Test
+    void gitHubCommentIdMustBePositive() {
+        Comment comment = newBug().addComment(developer, "Hello");
+
+        assertThrows(IllegalArgumentException.class, () -> comment.linkToGitHubComment(0L));
+        assertNull(comment.getGithubCommentId());
+    }
 
     @Test
     void historyAndResolutionsAreRecorded() {
