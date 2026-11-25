@@ -126,6 +126,28 @@ class BugEntityTest {
         assertEquals(7, bug.getGithubIssueNumber());
         assertEquals("https://github.com/o/r/issues/7", bug.getGithubIssueUrl());
     }
+    @Test
+    void gitHubIssueStateIsUnknownUntilRecorded() {
+        Bug bug = newBug();
+        assertNull(bug.getGithubIssueOpen());
+
+        bug.recordGitHubIssueState(true);
+        assertTrue(bug.getGithubIssueOpen());
+
+        bug.recordGitHubIssueState(false);
+        assertFalse(bug.getGithubIssueOpen());
+    }
+
+    @Test
+    void recordingTheIssueStateDoesNotTouchTheLink() {
+        Bug bug = newBug();
+        bug.linkToGitHubIssue(7, "https://github.com/o/r/issues/7");
+
+        bug.recordGitHubIssueState(false);
+
+        assertEquals(7, bug.getGithubIssueNumber());
+        assertEquals("https://github.com/o/r/issues/7", bug.getGithubIssueUrl());
+    }
 
     @Test
     void queueItemFailsForGoodAfterTooManyRetries() {
