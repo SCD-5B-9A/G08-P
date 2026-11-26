@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" alignment="CENTER" spacing="90">
+    <padding>
+        <Insets bottom="40" left="64" right="64" top="40"/>
+    </padding>
+    <VBox alignment="CENTER_LEFT" spacing="14" HBox.hgrow="ALWAYS">
+        <Label styleClass="mono" text="BUGTRACK / AUTHENTICATION"/>
+        <Label styleClass="headline" text="who goes there?" wrapText="true"/>
+        <Label styleClass="tagline" text="Log in to hunt some bugs." wrapText="true"/>
+    </VBox>
+    <VBox maxWidth="420" minWidth="420" prefWidth="420" spacing="8" styleClass="card">
+        <padding>
+            <Insets bottom="32" left="36" right="36" top="36"/>
+        </padding>
+        <HBox alignment="BASELINE_LEFT">
+            <Label styleClass="headline-m" text="welcome back"/>
+            <Label styleClass="headline-dot" text="."/>
+        </HBox>
+        <Label styleClass="tagline" text="Log in to hunt some bugs."/>
+        <Label styleClass="mono" text="USERNAME">
+            <VBox.margin>
+                <Insets top="14"/>
+            </VBox.margin>
+        </Label>
+        <TextField fx:id="usernameField"/>
+        <Label styleClass="mono" text="PASSWORD">
+            <VBox.margin>
+                <Insets top="8"/>
+            </VBox.margin>
+        </Label>
+        <PasswordField fx:id="passwordField" onAction="#handleLogin"/>
+        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
+        <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" onAction="#handleLogin"
+                styleClass="pill-dark" text="LET ME IN  →"/>
+    </VBox>
+</HBox>
