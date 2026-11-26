@@ -1,0 +1,145 @@
+/* BugTrack theme: colours are variables, so the whole look changes in one place. */
+.root {
+    -bg: #f3f1ec;
+    -ink: #141414;
+    -muted: #5c5952;
+    -pink: #ff8aa0;
+    -pink-soft: #ffd6de;
+    -beige: #ece7de;
+    -card: #ffffff;
+    -danger: #b3261e;
+    -line: rgba(20, 20, 20, 0.18);
+    -line-strong: rgba(20, 20, 20, 0.5);
+
+    -fx-font-family: "Outfit", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: -bg;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-text-fill: -ink;
+}
+
+.label { -fx-text-fill: -ink; }
+
+/* Typography */
+.headline { -fx-font-family: "Outfit"; -fx-font-weight: bold; -fx-font-size: 56px; -fx-text-fill: -ink; }
+.headline-m { -fx-font-family: "Outfit"; -fx-font-weight: bold; -fx-font-size: 34px; -fx-text-fill: -ink; }
+.headline-dot { -fx-font-family: "Outfit"; -fx-font-weight: bold; -fx-font-size: 34px; -fx-text-fill: -pink; }
+.tagline { -fx-font-family: "Instrument Serif"; -fx-font-style: italic; -fx-font-size: 21px; -fx-text-fill: -ink; }
+.mono { -fx-font-family: "DM Mono", "Consolas", monospace; -fx-font-size: 11px; -fx-text-fill: -muted; }
+.error-text { -fx-text-fill: -danger; -fx-font-size: 12px; }
+
+/* Cards */
+.card {
+    -fx-background-color: -card;
+    -fx-background-radius: 24;
+    -fx-border-color: -line;
+    -fx-border-radius: 24;
+    -fx-effect: dropshadow(gaussian, rgba(20, 20, 20, 0.10), 30, 0.1, 0, 10);
+}
+
+/* Inputs */
+.text-field, .password-field {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 20;
+    -fx-border-color: -line-strong;
+    -fx-border-radius: 20;
+    -fx-padding: 9 16 9 16;
+    -fx-text-fill: -ink;
+    -fx-prompt-text-fill: derive(-muted, 40%);
+}
+.text-field:focused, .password-field:focused { -fx-border-color: -ink; }
+
+.combo-box-base {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 20;
+    -fx-border-color: -line-strong;
+    -fx-border-radius: 20;
+    -fx-padding: 2 6 2 6;
+}
+.combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: -ink; -fx-font-weight: bold; }
+.combo-box-popup .list-view { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: -line; -fx-border-radius: 12; }
+.combo-box-popup .list-cell { -fx-text-fill: -ink; }
+.combo-box-popup .list-cell:filled:hover { -fx-background-color: -pink-soft; }
+
+/* Buttons */
+.pill, .pill-dark {
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 11 22 11 22;
+    -fx-font-family: "DM Mono", "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+.pill { -fx-background-color: transparent; -fx-border-color: -line-strong; -fx-text-fill: -ink; }
+.pill:hover { -fx-background-color: white; }
+.pill-dark { -fx-background-color: -ink; -fx-border-color: -ink; -fx-text-fill: white; }
+.pill-dark:hover { -fx-background-color: #2b2b2b; }
+.pill-dark:disabled, .pill:disabled { -fx-opacity: 0.5; }
+.link-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-underline: true;
+    -fx-font-family: "DM Mono", "Consolas", monospace;
+    -fx-font-size: 11px;
+    -fx-text-fill: -ink;
+    -fx-cursor: hand;
+}
+
+/* Sidebar */
+.sidebar { -fx-background-color: -beige; -fx-border-color: -line; -fx-border-width: 0 1 0 0; }
+.logo { -fx-font-family: "Outfit"; -fx-font-weight: bold; -fx-font-size: 30px; -fx-text-fill: -ink; }
+.logo-dot { -fx-font-family: "Outfit"; -fx-font-weight: bold; -fx-font-size: 30px; -fx-text-fill: -pink; }
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-border-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 16 10 16;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+    -fx-cursor: hand;
+}
+.nav-item:hover { -fx-background-color: rgba(20, 20, 20, 0.06); }
+.nav-item:selected { -fx-background-color: -ink; -fx-text-fill: white; }
+.user-strip { -fx-border-color: -line; -fx-border-width: 1 0 0 0; -fx-padding: 14 10 14 10; }
+.avatar { -fx-background-color: -pink; -fx-background-radius: 999; -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40; }
+.avatar-text { -fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: -ink; }
+.user-name { -fx-font-weight: bold; -fx-font-size: 14px; }
+
+/* Badges and chips used by the next screens */
+.badge {
+    -fx-font-family: "DM Mono", "Consolas", monospace;
+    -fx-font-size: 10px;
+    -fx-padding: 4 12 4 12;
+    -fx-background-color: -beige;
+    -fx-background-radius: 999;
+    -fx-border-color: -line-strong;
+    -fx-border-radius: 999;
+    -fx-alignment: CENTER;
+}
+.badge-new { -fx-background-color: white; }
+.badge-ready { -fx-background-color: -pink-soft; -fx-border-color: -pink; }
+.badge-reopened { -fx-background-color: -pink; -fx-border-color: -pink; }
+.chip {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-border-color: -line-strong;
+    -fx-border-radius: 999;
+    -fx-padding: 6 14 6 14;
+    -fx-font-family: "DM Mono", "Consolas", monospace;
+    -fx-font-size: 11px;
+    -fx-text-fill: -ink;
+    -fx-cursor: hand;
+}
+.chip:selected { -fx-background-color: -ink; -fx-text-fill: white; -fx-border-color: -ink; }
+
+.scroll-pane { -fx-background-color: transparent; -fx-background-insets: 0; }
+.scroll-pane > .viewport { -fx-background-color: transparent; }
