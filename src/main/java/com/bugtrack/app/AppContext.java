@@ -34,6 +34,9 @@ import com.bugtrack.util.PasswordHasher;
 import com.bugtrack.util.TokenEncryptor;
 import java.nio.file.Path;
 import org.hibernate.SessionFactory;
+import com.bugtrack.repository.GitHubLinkRepository;
+import com.bugtrack.repository.hibernate.HibernateGitHubLinkRepository;
+import com.bugtrack.service.sync.GitHubLinkService;
 
 /**
  * The composition root. It builds every repository, listener and service once and connects
@@ -62,6 +65,7 @@ public final class AppContext implements AutoCloseable {
     private final NotificationService notificationService;
     private final ReportService reportService;
     private final SettingsService settingsService;
+    private final GitHubLinkService gitHubLinkService;
 
     private AppContext(SessionFactory sessionFactory, TokenEncryptor tokenEncryptor,
                        Path settingsDirectory) {
@@ -76,6 +80,7 @@ public final class AppContext implements AutoCloseable {
         LoginRepository logins = new JdbcLoginRepository(transactions);
         BugSearchRepository search = new JdbcBugSearchRepository(transactions);
         ReportRepository reports = new JdbcReportRepository(transactions);
+        GitHubLinkRepository gitHubLinks = new HibernateGitHubLinkRepository(transactions);
 
         PasswordHasher hasher = new PasswordHasher();
         BugFactory factory = new BugFactory(new DefaultLabelMapping());
@@ -92,6 +97,7 @@ public final class AppContext implements AutoCloseable {
         this.notificationService = new NotificationService(transactions, notifications);
         this.reportService = new ReportService(transactions, reports, projects);
         this.settingsService = new SettingsService(settingsDirectory);
+        this.gitHubLinkService = new GitHubLinkService(transactions, gitHubLinks, projects, tokenEncryptor);
 
         userService.createInitialAdminIfNoUsers(
                 INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD, INITIAL_ADMIN_NAME);
@@ -180,6 +186,11 @@ public final class AppContext implements AutoCloseable {
     /** {@return the settings service} */
     public SettingsService settingsService() {
         return settingsService;
+    }
+
+    /** {@return the service that links projects to GitHub repositories} */
+    public GitHubLinkService gitHubLinkService() {
+        return gitHubLinkService;
     }
 
     /** Releases the database connections. It is safe to call more than once. */

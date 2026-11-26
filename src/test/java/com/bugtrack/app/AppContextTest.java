@@ -78,6 +78,7 @@ class AppContextTest {
         assertNotNull(context.notificationService());
         assertNotNull(context.reportService());
         assertNotNull(context.settingsService());
+        assertNotNull(context.gitHubLinkService());
     }
 
     @Test
