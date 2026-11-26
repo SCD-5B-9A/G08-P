@@ -4,19 +4,28 @@ import com.bugtrack.domain.factory.BugFactory;
 import com.bugtrack.domain.observer.BugEventPublisher;
 import com.bugtrack.domain.strategy.DefaultLabelMapping;
 import com.bugtrack.domain.strategy.DuplicateDetectionStrategy;
+import com.bugtrack.domain.strategy.LabelMappingStrategy;
 import com.bugtrack.domain.strategy.TitleSimilarityStrategy;
+import com.bugtrack.integration.gateway.IssueTrackerGateway;
+import com.bugtrack.integration.github.GitHubRestAdapter;
 import com.bugtrack.repository.BugRepository;
 import com.bugtrack.repository.BugSearchRepository;
+import com.bugtrack.repository.GitHubLinkRepository;
 import com.bugtrack.repository.LoginRepository;
 import com.bugtrack.repository.NotificationRepository;
 import com.bugtrack.repository.ProjectRepository;
 import com.bugtrack.repository.ReportRepository;
+import com.bugtrack.repository.SyncLogRepository;
+import com.bugtrack.repository.SyncQueueRepository;
 import com.bugtrack.repository.TransactionManager;
 import com.bugtrack.repository.UserRepository;
 import com.bugtrack.repository.hibernate.HibernateBootstrap;
 import com.bugtrack.repository.hibernate.HibernateBugRepository;
+import com.bugtrack.repository.hibernate.HibernateGitHubLinkRepository;
 import com.bugtrack.repository.hibernate.HibernateNotificationRepository;
 import com.bugtrack.repository.hibernate.HibernateProjectRepository;
+import com.bugtrack.repository.hibernate.HibernateSyncLogRepository;
+import com.bugtrack.repository.hibernate.HibernateSyncQueueRepository;
 import com.bugtrack.repository.hibernate.HibernateUserRepository;
 import com.bugtrack.repository.jdbc.JdbcBugSearchRepository;
 import com.bugtrack.repository.jdbc.JdbcLoginRepository;
@@ -29,14 +38,17 @@ import com.bugtrack.service.notification.NotificationService;
 import com.bugtrack.service.project.ProjectService;
 import com.bugtrack.service.report.ReportService;
 import com.bugtrack.service.settings.SettingsService;
+import com.bugtrack.service.sync.GitHubChangePuller;
+import com.bugtrack.service.sync.GitHubIssueImporter;
+import com.bugtrack.service.sync.GitHubLinkService;
+import com.bugtrack.service.sync.GitHubSyncService;
+import com.bugtrack.service.sync.SyncEventListener;
+import com.bugtrack.service.sync.SyncQueueProcessor;
 import com.bugtrack.util.DbConfig;
 import com.bugtrack.util.PasswordHasher;
 import com.bugtrack.util.TokenEncryptor;
 import java.nio.file.Path;
 import org.hibernate.SessionFactory;
-import com.bugtrack.repository.GitHubLinkRepository;
-import com.bugtrack.repository.hibernate.HibernateGitHubLinkRepository;
-import com.bugtrack.service.sync.GitHubLinkService;
 
 /**
  * The composition root. It builds every repository, listener and service once and connects
@@ -66,6 +78,7 @@ public final class AppContext implements AutoCloseable {
     private final ReportService reportService;
     private final SettingsService settingsService;
     private final GitHubLinkService gitHubLinkService;
+    private final GitHubSyncService gitHubSyncService;
 
     private AppContext(SessionFactory sessionFactory, TokenEncryptor tokenEncryptor,
                        Path settingsDirectory) {
@@ -81,13 +94,17 @@ public final class AppContext implements AutoCloseable {
         BugSearchRepository search = new JdbcBugSearchRepository(transactions);
         ReportRepository reports = new JdbcReportRepository(transactions);
         GitHubLinkRepository gitHubLinks = new HibernateGitHubLinkRepository(transactions);
+        SyncQueueRepository syncQueue = new HibernateSyncQueueRepository(transactions);
+        SyncLogRepository syncLog = new HibernateSyncLogRepository(transactions);
 
         PasswordHasher hasher = new PasswordHasher();
-        BugFactory factory = new BugFactory(new DefaultLabelMapping());
+        LabelMappingStrategy labelMapping = new DefaultLabelMapping();
+        BugFactory factory = new BugFactory(labelMapping);
         DuplicateDetectionStrategy duplicateDetection = new TitleSimilarityStrategy();
 
         this.publisher = new BugEventPublisher();
         this.publisher.subscribe(new NotificationListener(notifications));
+        this.publisher.subscribe(new SyncEventListener(transactions, gitHubLinks, bugs, syncQueue, syncLog));
 
         this.authService = new AuthService(transactions, logins, users, hasher);
         this.userService = new UserService(transactions, users, bugs, hasher);
@@ -98,6 +115,15 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(transactions, reports, projects);
         this.settingsService = new SettingsService(settingsDirectory);
         this.gitHubLinkService = new GitHubLinkService(transactions, gitHubLinks, projects, tokenEncryptor);
+
+        IssueTrackerGateway gateway = new GitHubRestAdapter();
+        GitHubIssueImporter importer = new GitHubIssueImporter(transactions, bugs, projects, syncLog,
+                factory, duplicateDetection, publisher);
+        GitHubChangePuller puller = new GitHubChangePuller(transactions, gateway, bugs, syncLog, publisher);
+        SyncQueueProcessor processor = new SyncQueueProcessor(transactions, gateway, bugs, syncQueue,
+                syncLog, labelMapping);
+        this.gitHubSyncService = new GitHubSyncService(transactions, gitHubLinkService, gateway, gitHubLinks,
+                syncQueue, syncLog, bugs, importer, puller, processor);
 
         userService.createInitialAdminIfNoUsers(
                 INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD, INITIAL_ADMIN_NAME);
@@ -191,6 +217,11 @@ public final class AppContext implements AutoCloseable {
     /** {@return the service that links projects to GitHub repositories} */
     public GitHubLinkService gitHubLinkService() {
         return gitHubLinkService;
+    }
+
+    /** {@return the service that synchronizes bugs with GitHub issues} */
+    public GitHubSyncService gitHubSyncService() {
+        return gitHubSyncService;
     }
 
     /** Releases the database connections. It is safe to call more than once. */
