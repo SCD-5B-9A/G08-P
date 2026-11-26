@@ -49,6 +49,7 @@ import com.bugtrack.util.PasswordHasher;
 import com.bugtrack.util.TokenEncryptor;
 import java.nio.file.Path;
 import org.hibernate.SessionFactory;
+import com.bugtrack.service.sync.SyncScheduler;
 
 /**
  * The composition root. It builds every repository, listener and service once and connects
@@ -79,6 +80,7 @@ public final class AppContext implements AutoCloseable {
     private final SettingsService settingsService;
     private final GitHubLinkService gitHubLinkService;
     private final GitHubSyncService gitHubSyncService;
+    private final SyncScheduler syncScheduler;
 
     private AppContext(SessionFactory sessionFactory, TokenEncryptor tokenEncryptor,
                        Path settingsDirectory) {
@@ -124,6 +126,7 @@ public final class AppContext implements AutoCloseable {
                 syncLog, labelMapping);
         this.gitHubSyncService = new GitHubSyncService(transactions, gitHubLinkService, gateway, gitHubLinks,
                 syncQueue, syncLog, bugs, importer, puller, processor);
+        this.syncScheduler = new SyncScheduler(gitHubSyncService, transactions, gitHubLinks);
 
         userService.createInitialAdminIfNoUsers(
                 INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD, INITIAL_ADMIN_NAME);
@@ -223,10 +226,15 @@ public final class AppContext implements AutoCloseable {
     public GitHubSyncService gitHubSyncService() {
         return gitHubSyncService;
     }
+    /** {@return the background poller; the user interface starts it after login} */
+    public SyncScheduler syncScheduler() {
+        return syncScheduler;
+    }
 
     /** Releases the database connections. It is safe to call more than once. */
     @Override
     public void close() {
+        syncScheduler.close();
         if (sessionFactory.isOpen()) {
             sessionFactory.close();
         }
