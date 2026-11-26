@@ -21,7 +21,7 @@ public class SyncScheduler implements AutoCloseable {
 
     private static final Logger LOG = Logger.getLogger(SyncScheduler.class.getName());
 
-    private final GitHubSyncService sync;
+    private final ProjectSyncRunner sync;
     private final TransactionManager transactions;
     private final GitHubLinkRepository links;
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
@@ -34,11 +34,11 @@ public class SyncScheduler implements AutoCloseable {
     /**
      * Creates the scheduler; it does not poll until {@link #start(Duration)} is called.
      *
-     * @param sync         the synchronization service
+     * @param sync         runs the synchronization of one project
      * @param transactions the transaction manager
      * @param links        the link repository
      */
-    public SyncScheduler(GitHubSyncService sync, TransactionManager transactions, GitHubLinkRepository links) {
+    public SyncScheduler(ProjectSyncRunner sync, TransactionManager transactions, GitHubLinkRepository links) {
         this.sync = sync;
         this.transactions = transactions;
         this.links = links;

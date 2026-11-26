@@ -34,7 +34,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * applies GitHub's changes to linked bugs. Every run is logged. A single lock keeps the background
  * poll, "Sync now" and manual pushes from running at the same time.
  */
-public class GitHubSyncService {
+public class GitHubSyncService implements ProjectSyncRunner{
 
     private static final Duration OVERLAP = Duration.ofMinutes(2);
 
