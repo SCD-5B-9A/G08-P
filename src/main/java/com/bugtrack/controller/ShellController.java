@@ -102,9 +102,8 @@ public class ShellController implements ShellHost {
 
     @Override
     public void openBug(int bugId) {
-        // The bug detail page is added in the next branch.
+        contentHost.getChildren().setAll(Views.load("bug-detail.fxml", new BugDetailController(session, bugId)));
     }
-
     @Override
     public void reloadProjects() {
         Async.run(() -> context.projectService().listVisibleProjects(user), this::replaceProjects, Dialogs::error);
@@ -270,6 +269,8 @@ public class ShellController implements ShellHost {
     /** Builds the content of a screen. Each UI branch adds its screens here. */
     private Parent buildScreen(Screen screen) {
         return switch (screen) {
+            case BOARD -> Views.load("bug-board.fxml", new BugBoardController(session));
+            case REPORT_BUG -> Views.load("report-bug.fxml", new ReportBugController(session));
             case PROJECTS -> Views.load("projects.fxml", new ProjectsController(session));
             case USERS -> Views.load("users.fxml", new UsersController(session));
             default -> placeholder(screen);

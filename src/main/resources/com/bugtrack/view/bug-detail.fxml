@@ -1,14 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
-
-</AnchorPane>
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fitToWidth="true" hbarPolicy="NEVER">
+    <VBox spacing="12">
+        <padding>
+            <Insets bottom="28" left="36" right="36" top="26"/>
+        </padding>
+        <Button onAction="#handleBack" styleClass="link-button" text="← ALL BUGS"/>
+        <Label fx:id="metaLabel" styleClass="mono"/>
+        <Label fx:id="titleLabel" styleClass="headline-m" wrapText="true"/>
+        <Label fx:id="descriptionLabel" styleClass="tagline" wrapText="true"/>
+        <HBox fx:id="stepper" spacing="6"/>
+        <HBox spacing="16">
+            <VBox prefWidth="400" spacing="14" HBox.hgrow="ALWAYS">
+                <VBox spacing="10" styleClass="panel">
+                    <Label styleClass="mono" text="NEXT MOVE"/>
+                    <FlowPane fx:id="actionsBox" hgap="8" vgap="8"/>
+                    <Label styleClass="mono" text="CLOSING IS LOCKED UNTIL QA VERIFIES."/>
+                </VBox>
+                <VBox spacing="8" styleClass="panel">
+                    <Label styleClass="mono" text="DETAILS"/>
+                    <VBox fx:id="detailsBox" spacing="6"/>
+                </VBox>
+                <VBox spacing="8" styleClass="panel">
+                    <Label styleClass="mono" text="RESOLUTIONS"/>
+                    <VBox fx:id="resolutionsBox" spacing="8"/>
+                </VBox>
+            </VBox>
+            <VBox prefWidth="400" spacing="14" HBox.hgrow="ALWAYS">
+                <VBox spacing="10" styleClass="panel">
+                    <Label styleClass="mono" text="COMMENTS"/>
+                    <VBox fx:id="commentsBox" spacing="8"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="commentField" onAction="#handleComment" promptText="add a comment..." HBox.hgrow="ALWAYS"/>
+                        <Button onAction="#handleComment" styleClass="pill-dark" text="POST"/>
+                    </HBox>
+                </VBox>
+                <VBox spacing="8" styleClass="panel">
+                    <Label styleClass="mono" text="HISTORY - AUDIT TRAIL"/>
+                    <VBox fx:id="historyBox" spacing="6"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
