@@ -271,6 +271,7 @@ public class ShellController implements ShellHost {
         return switch (screen) {
             case BOARD -> Views.load("bug-board.fxml", new BugBoardController(session));
             case REPORT_BUG -> Views.load("report-bug.fxml", new ReportBugController(session));
+            case REPORTS -> Views.load("reports.fxml", new ReportsController(session));
             case PROJECTS -> Views.load("projects.fxml", new ProjectsController(session));
             case USERS -> Views.load("users.fxml", new UsersController(session));
             default -> placeholder(screen);

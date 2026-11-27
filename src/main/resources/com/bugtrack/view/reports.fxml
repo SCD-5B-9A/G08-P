@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fitToWidth="true" hbarPolicy="NEVER">
+    <VBox spacing="14">
+        <padding>
+            <Insets bottom="28" left="36" right="36" top="30"/>
+        </padding>
+        <HBox alignment="BOTTOM_LEFT" spacing="8">
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <HBox alignment="BASELINE_LEFT">
+                    <Label styleClass="headline-m" text="the numbers"/>
+                    <Label styleClass="headline-dot" text="."/>
+                </HBox>
+                <Label styleClass="tagline" text="How healthy is the software, really?"/>
+            </VBox>
+            <Button onAction="#handleSaveSnapshot" styleClass="pill" text="SAVE SNAPSHOT"/>
+            <Button onAction="#handleOpenSnapshot" styleClass="pill" text="OPEN SNAPSHOT..."/>
+            <Button onAction="#handleExportCsv" styleClass="pill-dark" text="EXPORT CSV"/>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <CheckBox fx:id="allProjects" onAction="#handleReload" text="ALL PROJECTS"/>
+            <Label fx:id="snapshotLabel" styleClass="mono"/>
+        </HBox>
+        <HBox spacing="14">
+            <VBox prefWidth="200" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label fx:id="avgLabel" styleClass="stat-number"/>
+                <Label styleClass="mono" text="AVG RESOLUTION TIME"/>
+            </VBox>
+            <VBox prefWidth="200" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label fx:id="totalLabel" styleClass="stat-number"/>
+                <Label styleClass="mono" text="BUGS IN TOTAL"/>
+            </VBox>
+            <VBox prefWidth="200" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label fx:id="weekLabel" styleClass="stat-number"/>
+                <Label styleClass="mono" text="CLOSED THIS WEEK"/>
+            </VBox>
+        </HBox>
+        <HBox spacing="14">
+            <VBox prefWidth="380" spacing="6" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="BUGS BY STATUS"/>
+                <BarChart fx:id="statusChart" animated="false" legendVisible="false" prefHeight="230">
+                    <xAxis><CategoryAxis/></xAxis>
+                    <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
+                </BarChart>
+            </VBox>
+            <VBox prefWidth="380" spacing="6" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="BUGS BY PRIORITY"/>
+                <BarChart fx:id="priorityChart" animated="false" legendVisible="false" prefHeight="230">
+                    <xAxis><CategoryAxis/></xAxis>
+                    <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
+                </BarChart>
+            </VBox>
+        </HBox>
+        <HBox spacing="14">
+            <VBox prefWidth="380" spacing="6" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="BUGS BY DEVELOPER"/>
+                <BarChart fx:id="developerChart" animated="false" legendVisible="false" prefHeight="230">
+                    <xAxis><CategoryAxis/></xAxis>
+                    <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
+                </BarChart>
+            </VBox>
+            <VBox prefWidth="380" spacing="6" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="OPENED VS CLOSED - LAST 7 WEEKS"/>
+                <BarChart fx:id="trendChart" animated="false" prefHeight="230">
+                    <xAxis><CategoryAxis/></xAxis>
+                    <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
+                </BarChart>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
