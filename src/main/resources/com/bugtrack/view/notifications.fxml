@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" spacing="18">
+    <padding>
+        <Insets bottom="28" left="36" right="36" top="30"/>
+    </padding>
+    <HBox alignment="BOTTOM_LEFT" spacing="12">
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <HBox alignment="BASELINE_LEFT">
+                <Label styleClass="headline-m" text="notifications"/>
+                <Label styleClass="headline-dot" text="."/>
+            </HBox>
+            <Label fx:id="subtitle" styleClass="tagline"/>
+        </VBox>
+        <Button onAction="#handleMarkAll" styleClass="pill" text="MARK ALL READ"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox fx:id="list" spacing="8"/>
+    </ScrollPane>
+</VBox>
