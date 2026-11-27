@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * Strategy for writing a {@link BugReport} in one file format (FR-18). The report service works
+ * Strategy for writing a {@link BugReport} in one file format (FR-22, FR-24). The report service works
  * with this interface only, so a new format means a new class and no change to the service.
  */
 public interface ExportStrategy {

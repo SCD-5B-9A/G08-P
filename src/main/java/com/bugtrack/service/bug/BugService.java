@@ -27,7 +27,7 @@ import com.bugtrack.service.Permissions;
 import java.util.List;
 
 /**
- * The bug lifecycle use cases (FR-5 to FR-14): report, assign, start work, record the
+ * The bug lifecycle use cases (FR-5 to FR-12): report, assign, start work, record the
  * resolution, submit for QA, verify, close, reopen, comment, view and search. The state rules
  * themselves live in the {@link Bug} entity and its states; this service loads the data, runs
  * each use case in one transaction and tells the {@link BugEventPublisher} what happened.
