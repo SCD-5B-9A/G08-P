@@ -4,9 +4,9 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -14,7 +14,7 @@
     <left>
         <VBox maxWidth="230" minWidth="230" prefWidth="230" spacing="6" styleClass="sidebar">
             <padding>
-                <Insets left="14" right="14" top="24"/>
+                <Insets left="14" right="14" top="20"/>
             </padding>
             <HBox alignment="BASELINE_LEFT">
                 <padding>
@@ -25,7 +25,7 @@
             </HBox>
             <Label styleClass="mono" text="ISSUE MANAGEMENT">
                 <padding>
-                    <Insets bottom="16" left="10"/>
+                    <Insets bottom="12" left="10"/>
                 </padding>
             </Label>
             <Label styleClass="mono" text="PROJECT">
@@ -34,12 +34,13 @@
                 </padding>
             </Label>
             <ComboBox fx:id="projectBox" maxWidth="Infinity"/>
-            <VBox fx:id="navBox" spacing="4">
-                <padding>
-                    <Insets top="14"/>
-                </padding>
-            </VBox>
-            <Region VBox.vgrow="ALWAYS"/>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="navBox" spacing="4">
+                    <padding>
+                        <Insets top="12"/>
+                    </padding>
+                </VBox>
+            </ScrollPane>
             <HBox alignment="CENTER_LEFT" spacing="10" styleClass="user-strip">
                 <StackPane styleClass="avatar">
                     <Label fx:id="avatarLabel" styleClass="avatar-text"/>

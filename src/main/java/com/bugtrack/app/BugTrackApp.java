@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.geometry.Rectangle2D;
 
 /**
  * The JavaFX application. It opens the window at once, connects to the database in the
@@ -37,11 +38,14 @@ public class BugTrackApp extends Application implements Navigator {
         Fonts.load();
         Label starting = new Label("starting BugTrack...");
         starting.getStyleClass().add("tagline");
-        scene = new Scene(new StackPane(starting), 1200, 760);
+        Rectangle2D area = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double width = Math.min(1200, area.getWidth() - 40);
+        double height = Math.min(760, area.getHeight() - 60);
+        scene = new Scene(new StackPane(starting), width, height);
         scene.getStylesheets().add(Views.stylesheet());
         stage.setTitle("BugTrack");
-        stage.setMinWidth(1000);
-        stage.setMinHeight(640);
+        stage.setMinWidth(Math.min(900, width));
+        stage.setMinHeight(Math.min(560, height));
         stage.setScene(scene);
         stage.show();
         Async.run(() -> AppContext.start(DbConfig.load(), AppContext.defaultSettingsDirectory()),
