@@ -272,6 +272,8 @@ public class ShellController implements ShellHost {
             case BOARD -> Views.load("bug-board.fxml", new BugBoardController(session));
             case REPORT_BUG -> Views.load("report-bug.fxml", new ReportBugController(session));
             case REPORTS -> Views.load("reports.fxml", new ReportsController(session));
+            case GITHUB_SYNC -> Views.load("github-sync.fxml", new GitHubSyncController(session));
+            case NOTIFICATIONS -> Views.load("notifications.fxml", new NotificationsController(session));
             case PROJECTS -> Views.load("projects.fxml", new ProjectsController(session));
             case USERS -> Views.load("users.fxml", new UsersController(session));
             default -> placeholder(screen);
