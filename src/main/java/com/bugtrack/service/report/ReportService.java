@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Builds report snapshots from the database (FR-16, FR-17), writes them in any export format
- * (FR-18) and loads saved snapshots again (FR-19).
+ * Builds report snapshots from the database (FR-13), writes them in any export format
+ * (FR-22, FR-24) and loads saved snapshots again (FR-22).
  */
 public class ReportService {
 

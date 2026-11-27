@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Turns bug events into in-app notifications (FR-15). When a bug changes status or gets a
+ * Turns bug events into in-app notifications (FR-24). When a bug changes status or gets a
  * comment, its reporter and its assignee are told, except the person who made the change.
  * The notifications are saved inside the transaction of the change, so they exist only if the
  * change itself was saved.

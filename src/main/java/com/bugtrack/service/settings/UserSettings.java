@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * One user's saved settings (FR-20): display preferences, named search filters and
+ * One user's saved settings (FR-23): display preferences, named search filters and
  * synchronisation preferences. It is immutable; the {@code with...} methods return a changed
  * copy. It deliberately holds no GitHub token: tokens live encrypted in the database only.
  *

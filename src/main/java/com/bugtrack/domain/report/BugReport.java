@@ -14,7 +14,7 @@ import java.util.Objects;
 
 /**
  * A snapshot of the bug statistics of one project, or of all projects, at a moment in time
- * (FR-16 to FR-19). It is immutable and serializable so it can be saved and loaded again. It holds
+ * (FR-13, FR-22). It is immutable and serializable so it can be saved and loaded again. It holds
  * only counts and names, never entities, so nothing sensitive such as a password hash can end up
  * in a saved file.
  *
@@ -24,7 +24,7 @@ import java.util.Objects;
  * @param projectName       the project name, or {@code null} for all projects
  * @param byStatus          the number of bugs per status, in status order
  * @param byPriority        the number of bugs per priority, in priority order
- * @param byDeveloper       the number of open bugs per developer
+ * @param byDeveloper       the number of bugs assigned to each developer
  * @param trend             how many bugs were opened and closed on each day
  * @param averageResolution the average time to resolve a bug, or {@code null} if no bug has been resolved
  */
