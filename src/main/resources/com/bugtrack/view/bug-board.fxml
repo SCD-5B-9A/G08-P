@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" spacing="16">
+    <padding>
+        <Insets bottom="24" left="36" right="36" top="30"/>
+    </padding>
+    <HBox alignment="BOTTOM_LEFT" spacing="12">
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <HBox alignment="BASELINE_LEFT">
+                <Label styleClass="headline-m" text="the bug board"/>
+                <Label styleClass="headline-dot" text="."/>
+            </HBox>
+            <Label fx:id="subtitle" styleClass="tagline"/>
+        </VBox>
+        <Button fx:id="reportButton" onAction="#handleReport" styleClass="pill-dark" text="+ REPORT A BUG"/>
+    </HBox>
+    <HBox spacing="44">
+        <VBox>
+            <Label fx:id="totalLabel" styleClass="stat-number"/>
+            <Label styleClass="mono" text="REPORTED"/>
+        </VBox>
+        <VBox>
+            <Label fx:id="progressLabel" styleClass="stat-number"/>
+            <Label styleClass="mono" text="IN PROGRESS"/>
+        </VBox>
+        <VBox>
+            <Label fx:id="readyLabel" styleClass="stat-number"/>
+            <Label styleClass="mono" text="READY FOR QA"/>
+        </VBox>
+        <VBox>
+            <Label fx:id="closedLabel" styleClass="stat-number"/>
+            <Label styleClass="mono" text="CLOSED"/>
+        </VBox>
+    </HBox>
+    <FlowPane hgap="8" vgap="8">
+        <TextField fx:id="searchField" onAction="#handleFilter" prefWidth="190" promptText="search bugs..."/>
+        <ComboBox fx:id="statusBox" onAction="#handleFilter" prefWidth="140"/>
+        <ComboBox fx:id="priorityBox" onAction="#handleFilter" prefWidth="130"/>
+        <ComboBox fx:id="severityBox" onAction="#handleFilter" prefWidth="130"/>
+        <ComboBox fx:id="sourceBox" onAction="#handleFilter" prefWidth="120"/>
+        <ComboBox fx:id="assigneeBox" onAction="#handleFilter" prefWidth="150"/>
+        <DatePicker fx:id="fromPicker" onAction="#handleFilter" prefWidth="130" promptText="FROM"/>
+        <DatePicker fx:id="toPicker" onAction="#handleFilter" prefWidth="130" promptText="TO"/>
+        <Button onAction="#handleReset" styleClass="pill" text="RESET"/>
+        <Button onAction="#handleSaveFilter" styleClass="pill" text="SAVE FILTER"/>
+    </FlowPane>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox fx:id="list" spacing="8"/>
+    </ScrollPane>
+</VBox>
