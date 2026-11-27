@@ -10,6 +10,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.Node;
+import javafx.scene.control.Dialog;
 
 /**
  * Shows messages and turns exceptions into text a person can read. Known service errors show their
@@ -67,6 +69,21 @@ public final class Dialogs {
     public static boolean confirm(String message) {
         return create(Alert.AlertType.CONFIRMATION, message, ButtonType.OK, ButtonType.CANCEL)
                 .showAndWait().filter(button -> button == ButtonType.OK).isPresent();
+    }
+    /**
+     * Shows a form in a dialog with OK and Cancel.
+     *
+     * @param title   the dialog title
+     * @param content the form
+     * @return {@code true} if the user chose OK
+     */
+    public static boolean form(String title, Node content) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.getDialogPane().getStylesheets().add(Views.stylesheet());
+        return dialog.showAndWait().filter(button -> button == ButtonType.OK).isPresent();
     }
 
     private static Alert create(Alert.AlertType type, String message, ButtonType... buttons) {

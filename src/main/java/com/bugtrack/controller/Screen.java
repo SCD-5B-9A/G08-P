@@ -17,7 +17,9 @@ public enum Screen {
     /** Project management. */
     PROJECTS("projects", Action.MANAGE_PROJECTS),
     /** User and role management. */
-    USERS("users", Action.MANAGE_USERS);
+    USERS("users", Action.MANAGE_USERS),
+    /** The user's in-app notifications. */
+    NOTIFICATIONS("notifications", Action.VIEW_NOTIFICATIONS);
 
     private final String title;
     private final Action required;

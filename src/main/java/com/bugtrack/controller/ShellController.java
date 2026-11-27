@@ -3,12 +3,14 @@ package com.bugtrack.controller;
 import com.bugtrack.app.AppContext;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
+import com.bugtrack.controller.support.Ui;
+import com.bugtrack.controller.support.Views;
 import com.bugtrack.domain.model.Project;
-import com.bugtrack.domain.model.Role;
 import com.bugtrack.domain.model.User;
 import com.bugtrack.service.settings.UserSettings;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.fxml.FXML;
@@ -29,15 +31,17 @@ import javafx.util.StringConverter;
  * where the screens appear. It restores the last project and screen from the user's saved
  * settings (FR-23) and starts the background GitHub poll with the user's polling interval.
  */
-public class ShellController {
+public class ShellController implements ShellHost {
 
     private final AppContext context;
     private final Navigator navigator;
     private final User user;
+    private final Session session;
     private final ObjectProperty<Project> selectedProject = new SimpleObjectProperty<>();
     private final ToggleGroup navGroup = new ToggleGroup();
     private UserSettings settings = UserSettings.defaults();
     private boolean loading = true;
+    private boolean updatingProjects;
 
     @FXML
     private ComboBox<Project> projectBox;
@@ -63,18 +67,54 @@ public class ShellController {
         this.context = context;
         this.navigator = navigator;
         this.user = user;
+        this.session = new Session(context, user, this);
     }
 
-    /** {@return the project that is chosen in the sidebar} */
-    public ObjectProperty<Project> selectedProjectProperty() {
-        return selectedProject;
+    @Override
+    public Project selectedProject() {
+        return selectedProject.get();
+    }
+
+    @Override
+    public UserSettings settings() {
+        return settings;
+    }
+
+    @Override
+    public void updateSettings(UnaryOperator<UserSettings> change) {
+        settings = change.apply(settings);
+        UserSettings snapshot = settings;
+        Async.runVoid(() -> context.settingsService().save(user, snapshot), () -> { }, error -> { });
+    }
+
+    @Override
+    public void open(Screen screen) {
+        for (Toggle toggle : navGroup.getToggles()) {
+            if (toggle.getUserData() == screen) {
+                if (toggle.isSelected()) {
+                    show(screen);
+                } else {
+                    navGroup.selectToggle(toggle);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void openBug(int bugId) {
+        // The bug detail page is added in the next branch.
+    }
+
+    @Override
+    public void reloadProjects() {
+        Async.run(() -> context.projectService().listVisibleProjects(user), this::replaceProjects, Dialogs::error);
     }
 
     @FXML
     private void initialize() {
         String name = user.getFullName();
         nameLabel.setText(name);
-        roleLabel.setText(roleText(user.getRole()));
+        roleLabel.setText(Ui.roleText(user.getRole()));
         avatarLabel.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase());
         projectBox.setConverter(new StringConverter<>() {
             @Override
@@ -89,8 +129,14 @@ public class ShellController {
         });
         projectBox.valueProperty().bindBidirectional(selectedProject);
         selectedProject.addListener((observable, old, now) -> {
-            if (!loading && now != null) {
-                remember("lastProject", String.valueOf(now.getProjectId()));
+            if (loading || updatingProjects) {
+                return;
+            }
+            if (now != null) {
+                updateSettings(s -> s.withPreference("lastProject", String.valueOf(now.getProjectId())));
+            }
+            if (!sameProject(old, now)) {
+                refreshScreen();
             }
         });
         buildNavigation();
@@ -150,12 +196,14 @@ public class ShellController {
 
     private void finishLoading(UserSettings loadedSettings, List<Project> projects) {
         settings = loadedSettings;
+        updatingProjects = true;
         projectBox.getItems().setAll(projects);
         String lastProject = settings.preferences().get("lastProject");
         Project chosen = projects.stream()
                 .filter(project -> String.valueOf(project.getProjectId()).equals(lastProject))
                 .findFirst().orElse(projects.isEmpty() ? null : projects.get(0));
         selectedProject.set(chosen);
+        updatingProjects = false;
         Screen first = restoreScreen();
         for (Toggle toggle : navGroup.getToggles()) {
             if (toggle.getUserData() == first) {
@@ -166,6 +214,24 @@ public class ShellController {
         if (settings.sync().enabled()) {
             context.syncScheduler().start(Duration.ofSeconds(settings.sync().pollIntervalSeconds()));
         }
+    }
+
+    private void replaceProjects(List<Project> projects) {
+        Project current = selectedProject.get();
+        updatingProjects = true;
+        projectBox.getItems().setAll(projects);
+        Project same = projects.stream()
+                .filter(project -> current != null && project.getProjectId().equals(current.getProjectId()))
+                .findFirst().orElse(projects.isEmpty() ? null : projects.get(0));
+        selectedProject.set(same);
+        updatingProjects = false;
+        if (!sameProject(current, same)) {
+            refreshScreen();
+        }
+    }
+
+    private static boolean sameProject(Project a, Project b) {
+        return a == null ? b == null : b != null && a.getProjectId().equals(b.getProjectId());
     }
 
     private Screen restoreScreen() {
@@ -184,15 +250,30 @@ public class ShellController {
     }
 
     private void show(Screen screen) {
-        contentHost.getChildren().setAll(buildScreen(screen));
+        render(screen);
         if (!loading) {
-            remember("lastScreen", screen.name());
+            updateSettings(s -> s.withPreference("lastScreen", screen.name()));
         }
+    }
+
+    private void refreshScreen() {
+        Toggle selected = navGroup.getSelectedToggle();
+        if (selected != null) {
+            render((Screen) selected.getUserData());
+        }
+    }
+
+    private void render(Screen screen) {
+        contentHost.getChildren().setAll(buildScreen(screen));
     }
 
     /** Builds the content of a screen. Each UI branch adds its screens here. */
     private Parent buildScreen(Screen screen) {
-        return placeholder(screen);
+        return switch (screen) {
+            case PROJECTS -> Views.load("projects.fxml", new ProjectsController(session));
+            case USERS -> Views.load("users.fxml", new UsersController(session));
+            default -> placeholder(screen);
+        };
     }
 
     private Parent placeholder(Screen screen) {
@@ -204,19 +285,5 @@ public class ShellController {
         box.setPadding(new Insets(40));
         box.setAlignment(Pos.TOP_LEFT);
         return box;
-    }
-
-    private void remember(String key, String value) {
-        settings = settings.withPreference(key, value);
-        UserSettings snapshot = settings;
-        Async.runVoid(() -> context.settingsService().save(user, snapshot), () -> { }, error -> { });
-    }
-
-    private static String roleText(Role role) {
-        return switch (role) {
-            case ADMIN -> "MANAGER";
-            case DEVELOPER -> "DEVELOPER";
-            case QA -> "QA TESTER";
-        };
     }
 }
