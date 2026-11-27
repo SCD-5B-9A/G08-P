@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fitToWidth="true" hbarPolicy="NEVER">
+    <VBox spacing="14">
+        <padding>
+            <Insets bottom="28" left="36" right="36" top="30"/>
+        </padding>
+        <HBox alignment="BOTTOM_LEFT" spacing="10">
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <HBox alignment="BASELINE_LEFT">
+                    <Label styleClass="headline-m" text="github sync"/>
+                    <Label styleClass="headline-dot" text="."/>
+                </HBox>
+                <Label styleClass="tagline" text="Two lists, one truth. GitHub can never close a bug behind QA's back."/>
+            </VBox>
+            <Label fx:id="resultLabel" styleClass="mono"/>
+            <Button fx:id="syncButton" onAction="#handleSyncNow" styleClass="pill-dark" text="SYNC NOW"/>
+        </HBox>
+        <HBox spacing="16">
+            <VBox prefWidth="380" spacing="8" styleClass="panel" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="LINKED REPOSITORY"/>
+                <TextField fx:id="repoField" promptText="owner/repository"/>
+                <Label styleClass="mono" text="ACCESS TOKEN"/>
+                <PasswordField fx:id="tokenField"/>
+                <Label styleClass="mono" text="STORED ENCRYPTED - NEVER LOGGED - NEVER SERIALIZED" wrapText="true"/>
+                <HBox spacing="8">
+                    <Button fx:id="saveButton" onAction="#handleSaveLink" styleClass="pill-dark" text="SAVE LINK"/>
+                    <Button fx:id="unlinkButton" onAction="#handleUnlink" styleClass="pill" text="UNLINK"/>
+                </HBox>
+                <CheckBox fx:id="enabledBox" onAction="#handleEnabled" text="synchronize this project"/>
+                <CheckBox fx:id="autoPushBox" onAction="#handleAutoPush" text="push new bugs to GitHub automatically"/>
+                <Label styleClass="mono" text="POLL INTERVAL (NO WEBHOOKS, SO WE POLL)"/>
+                <HBox fx:id="intervalBox" spacing="8"/>
+                <Label fx:id="statusLabel" styleClass="mono" wrapText="true"/>
+            </VBox>
+            <VBox prefWidth="420" spacing="14" HBox.hgrow="ALWAYS">
+                <VBox spacing="8" styleClass="panel">
+                    <Label styleClass="mono" text="SYNC LOG"/>
+                    <VBox fx:id="logBox" spacing="6"/>
+                </VBox>
+                <VBox spacing="8" styleClass="panel">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="queueLabel" styleClass="mono" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="retryButton" onAction="#handleRetry" styleClass="pill" text="RETRY NOW"/>
+                    </HBox>
+                </VBox>
+                <VBox spacing="6" styleClass="panel">
+                    <Label styleClass="mono" text="THE RULES THAT KEEP QA IN CHARGE"/>
+                    <Label text="Issue closed on GitHub: Ready for QA, never Closed" wrapText="true"/>
+                    <Label text="Issue reopened on GitHub: the bug is Reopened" wrapText="true"/>
+                    <Label text="QA verifies and closes: the GitHub issue is closed" wrapText="true"/>
+                    <Label text="QA reopens with a reason: the issue is reopened with a comment" wrapText="true"/>
+                    <Label text="Comment on either side: copied to the other" wrapText="true"/>
+                    <Label text="Pull requests are skipped" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
