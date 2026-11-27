@@ -1,14 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
-
-</AnchorPane>
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fitToWidth="true" hbarPolicy="NEVER">
+    <VBox spacing="12">
+        <padding>
+            <Insets bottom="28" left="36" right="36" top="26"/>
+        </padding>
+        <Button onAction="#handleCancel" styleClass="link-button" text="← BACK TO THE BOARD"/>
+        <HBox alignment="BASELINE_LEFT">
+            <Label styleClass="headline-m" text="report a bug"/>
+            <Label styleClass="headline-dot" text="."/>
+        </HBox>
+        <Label styleClass="tagline" text="Describe it like you are telling the developer who fixes it at 2am."/>
+        <HBox spacing="22">
+            <VBox prefWidth="520" spacing="6" HBox.hgrow="ALWAYS">
+                <Label styleClass="mono" text="TITLE"/>
+                <TextField fx:id="titleField" promptText="e.g. Login crashes on empty password"/>
+                <Label styleClass="mono" text="ENVIRONMENT"/>
+                <TextField fx:id="environmentField" promptText="Windows 11, Java 17, BugTrack 1.0"/>
+                <Label styleClass="mono" text="SEVERITY (YOU SET IT, THE MANAGER SETS PRIORITY)"/>
+                <HBox fx:id="severityBox" spacing="8"/>
+                <Label styleClass="mono" text="DESCRIPTION"/>
+                <TextArea fx:id="descriptionArea" prefRowCount="4" promptText="What happened, and what did you expect?" wrapText="true"/>
+                <Label styleClass="mono" text="STEPS TO REPRODUCE"/>
+                <TextArea fx:id="stepsArea" prefRowCount="4" promptText="1. Open the login screen" wrapText="true"/>
+                <Label styleClass="mono" text="ATTACHMENT PATH"/>
+                <HBox spacing="8">
+                    <TextField fx:id="attachmentField" HBox.hgrow="ALWAYS"/>
+                    <Button onAction="#handleBrowse" styleClass="pill" text="BROWSE..."/>
+                </HBox>
+                <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
+                <HBox spacing="10">
+                    <Button onAction="#handleSubmit" styleClass="pill-dark" text="SUBMIT BUG →"/>
+                    <Button onAction="#handleCancel" styleClass="pill" text="CANCEL"/>
+                </HBox>
+            </VBox>
+            <VBox minWidth="290" prefWidth="290" spacing="12">
+                <VBox spacing="8" styleClass="panel">
+                    <Label styleClass="mono" text="DUPLICATE CHECK"/>
+                    <VBox fx:id="duplicateBox" spacing="6"/>
+                </VBox>
+                <VBox spacing="6" styleClass="panel">
+                    <Label styleClass="mono" text="WHAT HAPPENS NEXT"/>
+                    <Label text="New: you are here" wrapText="true"/>
+                    <Label text="Assigned: the manager picks an owner" wrapText="true"/>
+                    <Label text="In progress: a developer fixes it" wrapText="true"/>
+                    <Label text="Ready for QA: back to you" wrapText="true"/>
+                    <Label text="Verified, then Closed: only after you say so" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
