@@ -1,5 +1,6 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Ui;
@@ -152,7 +153,7 @@ public class GitHubSyncController {
         }
         logBox.getChildren().clear();
         if (view.log().isEmpty()) {
-            logBox.getChildren().add(Ui.label("Nothing has happened yet.", "mono"));
+            logBox.getChildren().add(Ui.label(Captions.emptySyncLog(), "mono"));
         }
         for (SyncLog entry : view.log()) {
             Label line = new Label(Ui.ago(entry.getLoggedAt()) + " ago   " + entry.getMessage());

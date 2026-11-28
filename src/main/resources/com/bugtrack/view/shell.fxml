@@ -41,6 +41,7 @@
                     </padding>
                 </VBox>
             </ScrollPane>
+            <StackPane fx:id="peekBox"/>
             <HBox alignment="CENTER_LEFT" spacing="10" styleClass="user-strip">
                 <StackPane styleClass="avatar">
                     <Label fx:id="avatarLabel" styleClass="avatar-text"/>

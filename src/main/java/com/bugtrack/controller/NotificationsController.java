@@ -1,5 +1,6 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Ui;
@@ -63,7 +64,7 @@ public class NotificationsController {
         subtitle.setText(unread + " unread");
         list.getChildren().clear();
         if (notifications.isEmpty()) {
-            list.getChildren().add(Ui.label("Nothing yet. Notifications appear when your bugs change.", "tagline"));
+            list.getChildren().add(Ui.label(Captions.emptyNotifications(), "tagline"));
         }
         for (Notification notification : notifications) {
             list.getChildren().add(row(notification));

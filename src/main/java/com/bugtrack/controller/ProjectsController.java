@@ -1,5 +1,6 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Form;
@@ -72,7 +73,7 @@ public class ProjectsController {
     private void show(List<Project> projects) {
         list.getChildren().clear();
         if (projects.isEmpty()) {
-            list.getChildren().add(Ui.label("No projects yet. Create the first one.", "tagline"));
+            list.getChildren().add(Ui.label(Captions.emptyProjects(), "tagline"));
         }
         for (Project project : projects) {
             list.getChildren().add(row(project));

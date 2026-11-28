@@ -12,10 +12,10 @@
     <padding>
         <Insets bottom="40" left="64" right="64" top="40"/>
     </padding>
-    <VBox alignment="CENTER_LEFT" spacing="14" HBox.hgrow="ALWAYS">
+    <VBox fx:id="introBox" alignment="CENTER_LEFT" spacing="14" HBox.hgrow="ALWAYS">
         <Label styleClass="mono" text="BUGTRACK / AUTHENTICATION"/>
         <Label styleClass="headline" text="who goes there?" wrapText="true"/>
-        <Label styleClass="tagline" text="Log in to hunt some bugs." wrapText="true"/>
+        <Label styleClass="tagline" text="The bug is guarding the door. Log in, or settle it with a hammer." wrapText="true"/>
     </VBox>
     <VBox maxWidth="420" minWidth="420" prefWidth="420" spacing="8" styleClass="card">
         <padding>
@@ -41,5 +41,10 @@
         <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
         <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" onAction="#handleLogin"
                 styleClass="pill-dark" text="LET ME IN  →"/>
+        <Label alignment="CENTER" maxWidth="Infinity" styleClass="mono" text="PASSWORDS ARE HASHED. THE BUG CANNOT READ THEM." wrapText="true">
+            <VBox.margin>
+                <Insets top="10"/>
+            </VBox.margin>
+        </Label>
     </VBox>
 </HBox>
