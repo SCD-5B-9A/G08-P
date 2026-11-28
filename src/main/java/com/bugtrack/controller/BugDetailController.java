@@ -1,5 +1,7 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
+import com.bugtrack.controller.fun.LifecycleTrack;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Form;
@@ -126,15 +128,10 @@ public class BugDetailController {
     private void buildStepper(Bug bug) {
         stepper.getChildren().clear();
         int current = bug.getStatus() == BugStatus.REOPENED ? 1 : STEPS.indexOf(bug.getStatus());
-        for (int i = 0; i < STEPS.size(); i++) {
-            Label step = Ui.label(Ui.statusText(STEPS.get(i)), "step");
-            if (i < current) {
-                step.getStyleClass().add("step-done");
-            } else if (i == current) {
-                step.getStyleClass().add("step-now");
-            }
-            stepper.getChildren().add(step);
-        }
+        List<String> names = STEPS.stream().map(Ui::statusText).toList();
+        LifecycleTrack track = new LifecycleTrack(names, current, bug.getStatus() == BugStatus.CLOSED);
+        Ui.growHorizontally(track);
+        stepper.getChildren().add(track);
         if (bug.getStatus() == BugStatus.REOPENED) {
             stepper.getChildren().add(Ui.badge(BugStatus.REOPENED));
         }
@@ -180,7 +177,12 @@ public class BugDetailController {
             actionsBox.getChildren().add(Ui.pill("REOPEN", this::reopen));
         }
         if (actionsBox.getChildren().isEmpty()) {
-            actionsBox.getChildren().add(Ui.label("Nothing for you to do on this bug right now.", "mono"));
+            actionsBox.getChildren().add(Ui.label(Captions.noActions(), "mono"));
+        }
+        if (status == BugStatus.CLOSED) {
+            Label closed = Ui.label(Captions.BUG_CLOSED, "tagline");
+            closed.setWrapText(true);
+            actionsBox.getChildren().add(closed);
         }
     }
 
@@ -253,7 +255,7 @@ public class BugDetailController {
     private void buildResolutions(Bug bug) {
         resolutionsBox.getChildren().clear();
         if (bug.getResolutions().isEmpty()) {
-            resolutionsBox.getChildren().add(Ui.label("No resolution recorded yet.", "mono"));
+            resolutionsBox.getChildren().add(Ui.label(Captions.emptyResolutions(), "mono"));
         }
         for (Resolution resolution : bug.getResolutions()) {
             Label text = new Label(resolution.getResolvedBy().getFullName() + " - root cause: "
@@ -267,7 +269,7 @@ public class BugDetailController {
     private void buildComments(Bug bug) {
         commentsBox.getChildren().clear();
         if (bug.getComments().isEmpty()) {
-            commentsBox.getChildren().add(Ui.label("No comments yet.", "mono"));
+            commentsBox.getChildren().add(Ui.label(Captions.emptyComments(), "mono"));
         }
         for (Comment comment : bug.getComments()) {
             String who = comment.getAuthorDisplayName()

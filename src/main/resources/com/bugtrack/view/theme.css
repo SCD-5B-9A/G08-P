@@ -160,3 +160,28 @@
 .chart-plot-background { -fx-background-color: transparent; }
 .default-color0.chart-bar { -fx-bar-fill: -ink; }
 .default-color1.chart-bar { -fx-bar-fill: -pink; }
+/* Playful scene: the beetle in the mud, its captions and shouts (package controller.fun) */
+.scene-caption { -fx-font-family: "Instrument Serif"; -fx-font-style: italic; -fx-font-size: 24px; -fx-text-fill: #f3f1ec; }
+.scene-counter { -fx-font-family: "DM Mono", "Consolas", monospace; -fx-font-size: 11px; -fx-text-fill: -ink; }
+.scene-pop {
+    -fx-background-color: -pink;
+    -fx-border-color: -ink;
+    -fx-border-width: 2;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 4 14 4 14;
+    -fx-font-family: "Outfit";
+    -fx-font-weight: bold;
+    -fx-font-size: 28px;
+    -fx-text-fill: -ink;
+}
+.scene-button {
+    -fx-background-color: #f3f1ec;
+    -fx-background-radius: 999;
+    -fx-text-fill: -ink;
+    -fx-font-family: "DM Mono", "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+.scene-button:hover { -fx-background-color: white; }

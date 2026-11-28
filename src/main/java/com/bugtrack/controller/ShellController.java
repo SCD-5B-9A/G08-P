@@ -1,6 +1,7 @@
 package com.bugtrack.controller;
 
 import com.bugtrack.app.AppContext;
+import com.bugtrack.controller.fun.PeekingBug;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Ui;
@@ -49,6 +50,8 @@ public class ShellController implements ShellHost {
     private VBox navBox;
     @FXML
     private StackPane contentHost;
+    @FXML
+    private StackPane peekBox;
     @FXML
     private Label avatarLabel;
     @FXML
@@ -111,6 +114,7 @@ public class ShellController implements ShellHost {
 
     @FXML
     private void initialize() {
+        peekBox.getChildren().add(new PeekingBug(202));
         String name = user.getFullName();
         nameLabel.setText(name);
         roleLabel.setText(Ui.roleText(user.getRole()));

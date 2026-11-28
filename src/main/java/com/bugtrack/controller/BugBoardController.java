@@ -1,5 +1,6 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.controller.support.Ui;
@@ -192,7 +193,7 @@ public class BugBoardController {
                         Comparator.nullsLast(Comparator.<LocalDateTime>reverseOrder())))
                 .forEach(bug -> list.getChildren().add(row(bug)));
         if (bugs.isEmpty()) {
-            list.getChildren().add(Ui.label("No bugs match these filters.", "tagline"));
+            list.getChildren().add(Ui.label(Captions.emptyBoard(), "tagline"));
         }
     }
 

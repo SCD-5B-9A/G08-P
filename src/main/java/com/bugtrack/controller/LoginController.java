@@ -1,5 +1,7 @@
 package com.bugtrack.controller;
 
+import com.bugtrack.controller.fun.Captions;
+import com.bugtrack.controller.fun.MudScene;
 import com.bugtrack.controller.support.Async;
 import com.bugtrack.controller.support.Dialogs;
 import com.bugtrack.service.auth.AuthService;
@@ -8,6 +10,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 /**
  * The login screen (FR-1). It passes the credentials to {@link AuthService} off the JavaFX thread
@@ -26,6 +29,8 @@ public class LoginController {
     private Button loginButton;
     @FXML
     private Label errorLabel;
+    @FXML
+    private VBox introBox;
 
     /**
      * Creates the controller.
@@ -36,6 +41,11 @@ public class LoginController {
     public LoginController(AuthService auth, Navigator navigator) {
         this.auth = auth;
         this.navigator = navigator;
+    }
+
+    @FXML
+    private void initialize() {
+        introBox.getChildren().add(MudScene.fitted(Captions.SCENE_START, false));
     }
 
     @FXML
