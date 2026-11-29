@@ -11,6 +11,7 @@ import com.bugtrack.domain.report.BugReport;
 import com.bugtrack.domain.strategy.CsvExportStrategy;
 import com.bugtrack.domain.strategy.ExportStrategy;
 import com.bugtrack.domain.strategy.SerializedExportStrategy;
+import com.bugtrack.domain.strategy.XlsxExportStrategy;
 import java.io.File;
 import java.time.LocalDate;
 import java.util.Map;
@@ -83,6 +84,11 @@ public class ReportsController {
     @FXML
     private void handleExportCsv() {
         export(new CsvExportStrategy());
+    }
+
+    @FXML
+    private void handleExportExcel() {
+        export(new XlsxExportStrategy());
     }
 
     @FXML

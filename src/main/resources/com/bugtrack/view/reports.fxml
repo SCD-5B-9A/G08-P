@@ -22,7 +22,8 @@
             </VBox>
             <Button onAction="#handleSaveSnapshot" styleClass="pill" text="SAVE SNAPSHOT"/>
             <Button onAction="#handleOpenSnapshot" styleClass="pill" text="OPEN SNAPSHOT..."/>
-            <Button onAction="#handleExportCsv" styleClass="pill-dark" text="EXPORT CSV"/>
+            <Button onAction="#handleExportCsv" styleClass="pill" text="EXPORT CSV"/>
+            <Button onAction="#handleExportExcel" styleClass="pill-dark" text="EXPORT EXCEL"/>
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="14">
             <CheckBox fx:id="allProjects" onAction="#handleReload" text="ALL PROJECTS"/>

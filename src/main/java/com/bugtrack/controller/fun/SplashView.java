@@ -36,7 +36,7 @@ public final class SplashView extends BorderPane {
         setPadding(new Insets(24, 40, 24, 40));
 
         VBox left = new VBox(2, Ui.label("BUGTRACK / 01", "mono"), topStatus);
-        VBox right = new VBox(2, Ui.label("JAVA 17 · JAVAFX", "mono"), Ui.label("WHACK WHILE YOU WAIT", "mono"));
+        VBox right = new VBox(2, Ui.label("WHACK WHILE YOU WAIT", "mono"));
         right.setAlignment(Pos.TOP_RIGHT);
         HBox top = new HBox(left, Ui.grow(), right);
         setTop(top);

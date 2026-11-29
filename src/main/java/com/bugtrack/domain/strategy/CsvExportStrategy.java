@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Writes a report as a CSV file that opens in Excel. Text cells are quoted when they contain
+ * Writes a report as a CSV file that opens in Excel: the statistics first, then the list of bugs. Text cells are quoted when they contain
  * commas, quotes or line breaks, and a cell that starts with {@code =}, {@code +}, {@code -} or
  * {@code @} gets a leading apostrophe so a spreadsheet cannot run it as a formula. The file is
  * UTF-8 with a byte-order mark so Excel shows names correctly.
@@ -71,6 +71,17 @@ public class CsvExportStrategy implements ExportStrategy {
                 ? "n/a"
                 : String.format(Locale.ROOT, "%.2f", report.averageResolution().toMinutes() / 60.0);
         row(writer, "Average resolution time (hours)", average);
+
+        if (!report.bugs().isEmpty()) {
+            row(writer);
+            row(writer, "Bug ID", "Title", "Status", "Priority", "Severity", "Assignee", "Created");
+            for (BugReport.BugLine bug : report.bugs()) {
+                row(writer, String.valueOf(bug.bugId()), cell(bug.title()), bug.status().name(),
+                        bug.priority() == null ? "" : bug.priority().name(),
+                        bug.severity() == null ? "" : bug.severity().name(),
+                        cell(bug.assignee()), bug.createdAt() == null ? "" : bug.createdAt().toString());
+            }
+        }
         writer.flush();
     }
 

@@ -114,7 +114,7 @@ public final class AppContext implements AutoCloseable {
         this.bugService = new BugService(transactions, bugs, search, projects, users, factory,
                 duplicateDetection, publisher);
         this.notificationService = new NotificationService(transactions, notifications);
-        this.reportService = new ReportService(transactions, reports, projects);
+        this.reportService = new ReportService(transactions, reports, projects, search);
         this.settingsService = new SettingsService(settingsDirectory);
         this.gitHubLinkService = new GitHubLinkService(transactions, gitHubLinks, projects, tokenEncryptor);
 

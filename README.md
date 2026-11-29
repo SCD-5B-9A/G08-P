@@ -105,5 +105,4 @@ only QA can close it.
 
 ## Known limitations
 
-- Reports and the CSV export contain statistics only, not the filtered bug list.
 - One GitHub repository per project, and changes on GitHub are found by polling, not webhooks.

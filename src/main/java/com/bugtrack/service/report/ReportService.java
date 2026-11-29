@@ -1,11 +1,14 @@
 package com.bugtrack.service.report;
 
 import com.bugtrack.domain.model.Action;
+import com.bugtrack.domain.model.Bug;
 import com.bugtrack.domain.model.BugStatus;
 import com.bugtrack.domain.model.Priority;
 import com.bugtrack.domain.model.User;
 import com.bugtrack.domain.report.BugReport;
 import com.bugtrack.domain.strategy.ExportStrategy;
+import com.bugtrack.repository.BugFilter;
+import com.bugtrack.repository.BugSearchRepository;
 import com.bugtrack.repository.ProjectRepository;
 import com.bugtrack.repository.ReportRepository;
 import com.bugtrack.repository.TransactionManager;
@@ -25,7 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Builds report snapshots from the database (FR-13), writes them in any export format
+ * Builds report snapshots, with statistics and a bug list, from the database (FR-13, FR-22), writes them in any export format
  * (FR-22, FR-24) and loads saved snapshots again (FR-22).
  */
 public class ReportService {
@@ -35,6 +38,7 @@ public class ReportService {
     private final TransactionManager transactions;
     private final ReportRepository reports;
     private final ProjectRepository projects;
+    private final BugSearchRepository search;
     private final Clock clock;
 
     /**
@@ -49,7 +53,8 @@ public class ReportService {
     }
 
     /**
-     * Creates the service with a given clock, so tests can fix the time.
+     * Creates the service with a given clock, so tests can fix the time. Reports made by this service
+     * have an empty bug list.
      *
      * @param transactions the transaction manager
      * @param reports      the report queries
@@ -58,14 +63,43 @@ public class ReportService {
      */
     public ReportService(TransactionManager transactions, ReportRepository reports,
                          ProjectRepository projects, Clock clock) {
+        this(transactions, reports, projects, null, clock);
+    }
+
+    /**
+     * Creates the service with the search that fills the bug list of each report (FR-22).
+     *
+     * @param transactions the transaction manager
+     * @param reports      the report queries
+     * @param projects     the project repository
+     * @param search       the bug search used for the bug list; {@code null} leaves the list empty
+     */
+    public ReportService(TransactionManager transactions, ReportRepository reports,
+                         ProjectRepository projects, BugSearchRepository search) {
+        this(transactions, reports, projects, search, Clock.systemDefaultZone());
+    }
+
+    /**
+     * Creates the service with every collaborator, so tests can fix the time.
+     *
+     * @param transactions the transaction manager
+     * @param reports      the report queries
+     * @param projects     the project repository
+     * @param search       the bug search used for the bug list; {@code null} leaves the list empty
+     * @param clock        the clock that stamps each report
+     */
+    public ReportService(TransactionManager transactions, ReportRepository reports,
+                         ProjectRepository projects, BugSearchRepository search, Clock clock) {
         this.transactions = transactions;
         this.reports = reports;
         this.projects = projects;
+        this.search = search;
         this.clock = clock;
     }
 
     /**
-     * Builds a report. Every status and priority appears in it, with 0 where there are no bugs.
+     * Builds a report. Every status and priority appears in it, with 0 where there are no bugs. The
+     * bug list holds every bug of the project, or of all projects.
      *
      * @param actor     the user asking
      * @param projectId the project, or {@code null} for all projects
@@ -73,6 +107,20 @@ public class ReportService {
      * @throws NotFoundException if the project does not exist
      */
     public BugReport generateReport(User actor, Integer projectId) {
+        return generateReport(actor, projectId, null);
+    }
+
+    /**
+     * Builds a report whose bug list holds only the bugs that match a filter (FR-22). The counts
+     * still cover the whole project, as on the dashboard.
+     *
+     * @param actor     the user asking
+     * @param projectId the project, or {@code null} for all projects
+     * @param filter    the conditions the listed bugs must meet, or {@code null} for no extra conditions
+     * @return the report snapshot
+     * @throws NotFoundException if the project does not exist
+     */
+    public BugReport generateReport(User actor, Integer projectId, BugFilter filter) {
         Permissions.require(actor, Action.VIEW_REPORTS);
         return transactions.execute(() -> {
             String projectName = null;
@@ -88,8 +136,23 @@ public class ReportService {
                     complete(reports.countByStatus(projectId), BugStatus.class),
                     complete(reports.countByPriority(projectId), Priority.class),
                     reports.countByDeveloper(projectId), trend,
-                    reports.averageResolutionTime(projectId).orElse(null));
+                    reports.averageResolutionTime(projectId).orElse(null),
+                    listBugs(projectId, filter));
         });
+    }
+
+    private List<BugReport.BugLine> listBugs(Integer projectId, BugFilter filter) {
+        if (search == null) {
+            return List.of();
+        }
+        BugFilter base = filter == null ? BugFilter.none() : filter;
+        List<Bug> found = search.search(projectId == null ? base : base.withProject(projectId));
+        return found.stream()
+                .map(bug -> new BugReport.BugLine(bug.getBugId(), bug.getTitle(), bug.getStatus(),
+                        bug.getPriority(), bug.getSeverity(),
+                        bug.getAssignee() == null ? null : bug.getAssignee().getUsername(),
+                        bug.getCreatedAt()))
+                .toList();
     }
 
     /**
